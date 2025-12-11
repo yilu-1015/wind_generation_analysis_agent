@@ -1,5 +1,6 @@
 # Data
-/data/
+# /data/
+data/gdf_cleaned_extreme_events.gpkg
 
 # Mac OS-specific storage files
 .DS_Store

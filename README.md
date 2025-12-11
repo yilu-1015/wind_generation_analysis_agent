@@ -58,27 +58,115 @@ Agentic analysis of wind generation under extreme weather events.
 ```
 
 --------
-Large Dataset Requirement (Manual Download Needed)
+# Agentic System for Evaluating Extreme Weather Impacts on US Wind Power Generation
 
-This project relies on one large geospatial dataset that exceeds GitHub’s 100 MB file-size limit and therefore must be downloaded manually before running the full analysis pipeline.
+This repository contains an end-to-end **agentic analysis system** designed to evaluate how extreme weather events influence the accuracy of wind generation simulations across U.S. wind plants.  
+The system integrates:
 
-1. Required File: gdf_cleaned_extreme_events.gpkg
+- NOAA Storm Events geospatial records  
+- Monthly simulated & actual wind generation data  
+- Spatial-temporal matching  
+- Automated metric computation  
+- Visualization generation  
+- LLM-based critique and reporting pipeline  
 
-This file contains ~1.5 GB of cleaned NOAA Storm Events polygons used for spatially matching wind plants to extreme weather events.
-It includes over 100,000 geospatial features and is essential for the agent’s spatial-join and event-matching steps.
+This project was developed as part of **Stanford CEE 322: Data Analytics for Sustainable Systems**.
 
-🔗 Download Link (Google Drive)
+---
 
-Please download the dataset from the following link:
+## ⚡ Project Overview
 
-👉 https://drive.google.com/file/d/1fwz4CAFxgBmNfGwR3uGc_jUjqXm_yTpL/view?usp=drive_link
+Wind power is highly sensitive to weather variability, and simulation models often fail during extreme conditions.  
+This agent answers key questions:
 
-2. Where to Place the File
+- How much do extreme weather events increase simulation errors?  
+- Which event types (blizzard, cold wave, ice storm, hurricane…) cause the largest biases?  
+- How does model performance differ between event vs. non-event months?  
+- What spatial or seasonal patterns emerge?  
+- What improvements can be suggested automatically by an LLM?
 
-After downloading, move the file into the project’s data/ directory:
+The agent performs the full analysis autonomously through a LangGraph workflow, producing figures, metrics, and a narrative report.
+
+---
+
+## 🧠 Agentic System Architecture
+
+The system is implemented as a **LangGraph finite-state pipeline** with the following nodes:
+
+prepare_data → load_data → validate_data → clean_data → compute_metrics
+→ reflect_on_metrics (LLM) → improvement_cycle (LLM)
+→ generate_visualizations → draft_report (LLM) → final_review (LLM)
+
+
+Each node performs one specialized task, ensuring modularity, reproducibility, and interpretability.
+
+**System state** includes:
+
+- plant-month-event merged table  
+- event-level metrics  
+- aggregate relative-error metrics  
+- spatial metadata  
+- generated visualizations  
+- LLM-generated text summaries & critiques  
+
+---
+
+## 📁 Repository Structure
+
+wind_generation_analysis_agent/
+├── data/ <- Local datasets (see below for details)
+├── docs/ <- Documentation scaffold
+├── models/ <- Placeholder for future model assets
+├── notebooks/
+│ └── run_agent.ipynb <- Execute full agent pipeline
+├── references/ <- Papers, manuals, metadata
+├── reports/
+│ ├── figures/ <- Auto-generated plots
+│ ├── wind_extreme_report.txt <- LLM-generated analysis
+│ └── wind_extreme_report_with_review.txt
+├── src/
+│ ├── init.py
+│ └── agent_single.py <- Implementation of agentic workflow
+├── tests/
+│ └── test_data.py <- Basic data tests
+├── pyproject.toml
+├── uv.lock
+├── Makefile
+└── README.md
+
+
+---
+
+## 📦 Required Data
+
+### Files included in the repo
 
 data/
-    gdf_cleaned_extreme_events.gpkg   ← place here
+├── simu&actu.xlsx
+├── simu&actu_2022.1.xlsx
+├── wind_plant_month_events.csv
+└── wind_plant_month_events_edge_2022_01.csv
+
+
+These provide:
+
+- monthly simulated wind generation  
+- monthly actual EIA-923 wind generation  
+- post-matched plant-month-event tables  
+
+### ⚠️ Required large dataset (NOT included in repo)
+
+GitHub does not allow files >100 MB.  
+Please manually download the following:
+
+#### 🔗 **NOAA Storm Events Geospatial Dataset**
+`gdf_cleaned_extreme_events.gpkg`  
+Download from Google Drive:
+
+👉 **https://drive.google.com/file/d/1fwz4CAFxgBmNfGwR3uGc_jUjqXm_yTpL/view?usp=drive_link**
+
+#### Place it here:
+data/gdf_cleaned_extreme_events.gpkg
 
 
 Your final data folder should look like:
@@ -92,36 +180,85 @@ data/
 ├── simu&actu_2022.1.xlsx
 ├── wind_plant_month_events.csv
 ├── wind_plant_month_events_edge_2022_01.csv
-└── gdf_cleaned_extreme_events.gpkg   (*required large dataset*)
+└── gdf_cleaned_extreme_events.gpkg (required large dataset)
 
-3. Why This File is Required
 
-The agent performs a spatial join between:
+---
 
-wind plant coordinates, and
+## ▶️ Running the Agent
 
-NOAA Storm Event polygons (gdf_cleaned_extreme_events.gpkg)
+### 1. Install environment (using uv)
 
-to determine which plants were affected by which extreme weather events.
-Without this file, the prepare_data node will not be able to generate the matched plant–month–event table.
+uv sync
 
-4. Running the Agent After Adding the File
-
-Once the .gpkg file is placed correctly, you can run the agent end-to-end:
+### 2. Run the full agent pipeline
 
 uv run notebooks/run_agent.ipynb
 
 
-This will execute:
+This executes:
 
-data preparation
+1. Data preparation  
+2. Spatial weather-plant matching  
+3. Relative error computation  
+4. Event-type aggregation  
+5. Visualization creation  
+6. LLM-driven critique, improvement suggestions, and final report generation  
 
-spatial matching
+---
 
-metric computation
+## 📊 Outputs
 
-visualization generation
+Generated outputs appear in:
 
-narrative report generation
+### **reports/wind_extreme_report.txt**  
+Narrative analysis of extreme weather impacts:
+- event-level metrics  
+- aggregate metrics  
+- spatial & seasonal trends  
+- model failure conditions  
+- recommended improvements  
 
-final review
+### **reports/figures/**  
+Includes:
+
+- `plants_map_all.png`  
+- `plants_map_by_event_type.png`  
+- `event_counts_by_type.png`  
+- `delta_relative_error_by_event_type.png`  
+- `event_vs_baseline_relative_error_by_event_type.png`  
+- `aggregate_relative_error_event_vs_nonevent.png`  
+
+---
+
+## 🧪 Example Traces (LangSmith)
+
+A typical full run:
+
+- **Total runtime:** ~300 seconds  
+- **Token usage:** ~8k tokens  
+- **Heaviest step:** `prepare_data` (spatial join on 100k+ NOAA polygons)  
+- **LLM steps:** fast and lightweight (reflection + report generation)  
+- **Outputs:** metrics, figures, and narrative report  
+
+This demonstrates robustness of the agent across large data volumes.
+
+---
+
+## ✔️ Evaluation Summary
+
+The agent performs strongly in:
+
+- identifying weather categories with highest simulation bias  
+- quantifying relative error gaps between event vs non-event months  
+- automatically generating narrative reports and critiques  
+- handling large spatial datasets through a reproducible pipeline  
+
+Limitations include:
+
+- inability to model intra-event temporal dynamics (monthly aggregation)  
+- limited inference on event duration/magnitude relationships  
+- no second-order interaction modeling between multiple co-occurring events  
+- missing regionalized analysis (future extension opportunity)  
+
+---

@@ -58,4 +58,70 @@ Agentic analysis of wind generation under extreme weather events.
 ```
 
 --------
+Large Dataset Requirement (Manual Download Needed)
 
+This project relies on one large geospatial dataset that exceeds GitHub’s 100 MB file-size limit and therefore must be downloaded manually before running the full analysis pipeline.
+
+1. Required File: gdf_cleaned_extreme_events.gpkg
+
+This file contains ~1.5 GB of cleaned NOAA Storm Events polygons used for spatially matching wind plants to extreme weather events.
+It includes over 100,000 geospatial features and is essential for the agent’s spatial-join and event-matching steps.
+
+🔗 Download Link (Google Drive)
+
+Please download the dataset from the following link:
+
+👉 https://drive.google.com/file/d/1fwz4CAFxgBmNfGwR3uGc_jUjqXm_yTpL/view?usp=drive_link
+
+2. Where to Place the File
+
+After downloading, move the file into the project’s data/ directory:
+
+data/
+    gdf_cleaned_extreme_events.gpkg   ← place here
+
+
+Your final data folder should look like:
+
+data/
+├── external/
+├── interim/
+├── processed/
+├── raw/
+├── simu&actu.xlsx
+├── simu&actu_2022.1.xlsx
+├── wind_plant_month_events.csv
+├── wind_plant_month_events_edge_2022_01.csv
+└── gdf_cleaned_extreme_events.gpkg   (*required large dataset*)
+
+3. Why This File is Required
+
+The agent performs a spatial join between:
+
+wind plant coordinates, and
+
+NOAA Storm Event polygons (gdf_cleaned_extreme_events.gpkg)
+
+to determine which plants were affected by which extreme weather events.
+Without this file, the prepare_data node will not be able to generate the matched plant–month–event table.
+
+4. Running the Agent After Adding the File
+
+Once the .gpkg file is placed correctly, you can run the agent end-to-end:
+
+uv run notebooks/run_agent.ipynb
+
+
+This will execute:
+
+data preparation
+
+spatial matching
+
+metric computation
+
+visualization generation
+
+narrative report generation
+
+final review
